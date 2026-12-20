@@ -12,6 +12,10 @@ repositories {
     mavenLocal()
 }
 
+configurations {
+    mockitoAgent // Mockito as a -javaagent for the tests (see the test block)
+}
+
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
@@ -26,12 +30,16 @@ dependencies {
     runtimeOnly 'com.h2database:h2'
     // Test dependencies
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    mockitoAgent('org.mockito:mockito-core') { transitive = false } // Version managed by Spring Boot
     testImplementation 'org.springframework.kafka:spring-kafka-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+    // Load Mockito as a Java agent instead of letting it attach itself at runtime. Self-attaching is deprecated
+    // since JDK 21 and fails where the JVM attach mechanism is unavailable.
+    jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}"
 }
 
 tasks.withType(JavaCompile).configureEach {
